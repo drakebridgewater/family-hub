@@ -90,19 +90,15 @@ name and `social` all lead back to the home page here. Both the site name and th
 skyline), Settings for *Customize home*, Focus for sign-in prompts and Not found, and a page head on lists, posts and
 *Manage apps*. Every color, size and font is a token; nothing in `src/` sets a hex value or a raw font size.
 
-The style is vendored, not installed: `site/src/styles/bridgewater/` holds `bridgewater.css` (tokens and components),
-its self-hosted Fira fonts, `tokens.json` (the head reads `theme-color` from it) and the shape data the Astro components
-render, and `site/public/` holds the favicons, app icons, `og-image.png` and `site.webmanifest`. All of it is committed,
-so the Docker build never fetches anything: the style repo is private and the build image has no git or credentials,
-and a stylesheet loaded from another host would break the hub whenever that host is down. The favicon, app icons and
-og-image are the style's own green set, copied from `assets/Favicons/green/`. After a new style release:
+The style is an npm dependency pinned to a release tag (`github:drakebridgewater/style.bridgewater#v2.1.0` in
+`site/package.json`). Before `npm run dev` and `npm run build`, its `bridgewater-copy` command copies what
+`site/bridgewater.json` asks for into the git-ignored `site/src/styles/bridgewater/` (`bridgewater.css`, the Fira fonts,
+`tokens.json`, which the head reads `theme-color` from, and the shape data the Astro components render) and `site/public/`
+(the green favicon, app icons, `og-image.png` and `site.webmanifest`). `src/styles/bridgewater/VERSION` records the
+release. The Docker build installs it like any other dependency; it needs no git.
 
-```bash
-cd ../style.bridgewater && git checkout v1.x.y   # the release to take
-cd ../family-hub/site && node scripts/sync-style.mjs ../../style.bridgewater   # or set STYLE_DIR
-```
-
-`src/styles/bridgewater/VERSION` records which release is in the build.
+Renovate (`renovate.json`) opens a pull request when the style tags a new release; a new major comes in its own pull
+request. To take one by hand, change the tag in `site/package.json` and run `npm install`.
 
 ### The apps launcher in your other apps
 

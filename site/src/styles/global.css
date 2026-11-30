@@ -2,7 +2,7 @@
  * The bridgewater.digital style (tokens, components, layouts and its self-hosted
  * fonts) comes first; this file only adds what the hub needs on top. Every color,
  * size and font is a token from bridgewater/bridgewater.css; refresh that with
- * scripts/sync-style.mjs, never edit it here.
+ * bridgewater-copy (site/bridgewater.json) before dev and build, never edit it here.
  */
 @import "./bridgewater/bridgewater.css";
 

@@ -4,3 +4,13 @@ dist
 data
 uploads
 .env
+# Copied from node_modules/@drakebridgewater/style by bridgewater-copy (bridgewater.json) before dev and build
+src/styles/bridgewater/
+public/favicon.svg
+public/favicon-32.png
+public/apple-touch-icon.png
+public/icon-192.png
+public/icon-512.png
+public/icon-maskable-512.png
+public/og-image.png
+public/site.webmanifest

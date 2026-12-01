@@ -45,7 +45,16 @@ kbd {
 	color: var(--comment);
 }
 
-/* A section link on the right of a section head ("Edit", "Next 7 days"). */
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+
+/* A section link on the right of a section head ("Edit", "Manage"). */
 .section-link {
 	white-space: nowrap;
 	font: var(--type-small);

@@ -36,21 +36,6 @@ img {
 	color: var(--comment);
 }
 
-.empty {
-	color: var(--comment);
-	padding: var(--space-4) 0;
-	border-top: var(--hairline) solid var(--line);
-	border-bottom: var(--hairline) solid var(--line);
-}
-
-/* Menus and dialogs that float over the page: the one place a bordered surface is allowed. */
-.popover {
-	background: var(--page);
-	border: var(--hairline) solid var(--line-strong);
-	border-radius: var(--radius-md);
-	color: var(--ink);
-}
-
 kbd {
 	font: var(--type-mono-small);
 	font-weight: 500;

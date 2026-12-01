@@ -149,7 +149,7 @@ const sectionLinks = [
 										<label class="star" title={`Favorite ${svc.name}`}>
 											<input type="checkbox" name="pin" value={svc.id} checked={pinned.has(svc.id) || pinned.has(svc.url)} />
 											<span aria-hidden="true">★</span>
-											<span class="visually-hidden">Favorite {svc.name}</span>
+											<span class="bw-visually-hidden">Favorite {svc.name}</span>
 										</label>
 										<label class="show">
 											<input
@@ -159,7 +159,7 @@ const sectionLinks = [
 												checked={svc.policy === "always" || !prefMatches(hidden, svc)}
 												disabled={svc.policy === "always"}
 											/>
-											<span>Show<span class="visually-hidden"> {svc.name}</span></span>
+											<span>Show<span class="bw-visually-hidden"> {svc.name}</span></span>
 										</label>
 									</div>
 								</li>

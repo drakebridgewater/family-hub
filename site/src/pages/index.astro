@@ -6,6 +6,7 @@ import Base from "../layouts/Base.astro";
 import PostCard from "../components/PostCard.astro";
 import ServiceGrid from "../components/ServiceGrid.astro";
 import Schedule from "../components/Schedule.astro";
+import { Button, State } from "@drakebridgewater/style/astro";
 import { getFamilyUser } from "../lib/auth";
 import { arrange, isAppAdmin, servicesFor } from "../lib/services";
 import { getSchedule, scheduleEnabled } from "../lib/calendar";
@@ -113,13 +114,13 @@ const activeTab = [requested, prefs.startTab].find((t) => t && TABS.includes(t) 
 			</div>
 			{
 				posts.length === 0 ? (
-					<p class="empty">
-						{showNewPost ? (
-							<>No posts yet. <a href={NEW_POST_URL}>Write the first one</a>.</>
-						) : (
-							"No posts yet. Check back soon."
-						)}
-					</p>
+					showNewPost ? (
+						<State title="No posts yet">
+							<Button slot="actions" variant="primary" href={NEW_POST_URL} label="Write the first one" />
+						</State>
+					) : (
+						<State title="No posts yet" message="Check back soon." />
+					)
 				) : (
 					<div class="feed">
 						{posts.map((post, i) => (

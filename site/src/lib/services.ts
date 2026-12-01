@@ -20,6 +20,7 @@ import { parse } from "yaml";
 import type { FamilyUser } from "./auth";
 import { ensureTable, pool } from "./db";
 import { getPrefs, type Prefs } from "./prefs";
+import type { Launcher as BrandLauncher, LauncherApp } from "@drakebridgewater/style/astro";
 
 export type AppPolicy = "optional" | "always" | "hidden";
 export const APP_POLICIES: AppPolicy[] = ["optional", "always", "hidden"];
@@ -245,4 +246,25 @@ export function resolveIcon(icon?: string): { kind: "img" | "glyph" | "letter"; 
 		};
 	}
 	return { kind: "glyph", value: icon };
+}
+
+/**
+ * A launcher in the shape the style's Header and AppLauncher take (and GET /api/apps returns):
+ * urls and icon images made absolute against `base`, so they work from any app.
+ */
+export function launcherData(launcher: Launcher, base: URL | string): BrandLauncher {
+	const toApp = (svc: Service): LauncherApp => {
+		const icon = resolveIcon(svc.icon);
+		return {
+			name: svc.name,
+			url: new URL(svc.url, base).href,
+			description: svc.description ?? "",
+			icon: icon.kind === "img" ? new URL(icon.value, base).href : null,
+			glyph: icon.kind === "glyph" ? icon.value : null,
+		};
+	};
+	return {
+		favorites: launcher.favorites.map(toApp),
+		sections: launcher.sections.map((s) => ({ title: s.title, apps: s.services.map(toApp) })),
+	};
 }

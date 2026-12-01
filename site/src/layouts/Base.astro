@@ -5,14 +5,9 @@ import { EmDashBodyEnd, EmDashBodyStart, EmDashHead } from "emdash/ui";
 import type { FamilyUser } from "../lib/auth";
 import { logoutUrl, securityUrl } from "../lib/auth";
 import { canPost, EDITOR_URL } from "../lib/editor-roles";
-import { isAppAdmin, launcherFor, type Launcher } from "../lib/services";
+import { isAppAdmin, launcherData, launcherFor, type Launcher } from "../lib/services";
 import { tvEnabled } from "../lib/jellyfin";
-import AppLauncher from "../components/AppLauncher.astro";
-import Icon from "../components/brand/Icon.astro";
-import Prompt from "../components/brand/Prompt.astro";
-import Skyline from "../components/brand/Skyline.astro";
-import ThemeToggle from "../components/brand/ThemeToggle.astro";
-import Wordmark from "../components/brand/Wordmark.astro";
+import { Header, Icon, Skyline, ThemeScript, type NavItem } from "@drakebridgewater/style/astro";
 import tokens from "../styles/bridgewater/tokens.json";
 import "../styles/global.css";
 
@@ -59,6 +54,13 @@ const page =
 const pageColor = tokens.color.tokens.find((t) => t.name === "page")!.value as { light: string; dark: string };
 const isCurrent = (url: string) => url === Astro.url.pathname;
 const launcher = user ? (Astro.props.launcher ?? (await launcherFor(user))) : null;
+// The site menu in the shape the style's Header takes.
+const nav: NavItem[] = menuItems.map((item) => ({
+	label: item.label,
+	href: item.url,
+	current: isCurrent(item.url),
+	children: item.children.map((child) => ({ label: child.label, href: child.url, current: isCurrent(child.url) })),
+}));
 
 // This page's public URL: the prompt and the site name over the wordmark are read off it, and the footer shows its host.
 const publicUrl = (() => {
@@ -72,7 +74,6 @@ const host = publicUrl.hostname;
 // The root site has no name over its wordmark; every subdomain shows its own (social.bridgewater.digital -> "social").
 const siteName = host === "bridgewater.digital" ? undefined : host.replace(/\.bridgewater\.digital$/, "");
 const firstName = user?.name.split(" ")[0] || user?.username;
-const hasApps = !!launcher && (launcher.favorites.length > 0 || launcher.sections.length > 0);
 const accountLinks = user
 	? [
 			...(canPost(user.groups) ? [{ label: "Write and edit", href: EDITOR_URL }] : []),
@@ -83,6 +84,7 @@ const accountLinks = user
 			{ label: "Sign out", href: logoutUrl() },
 		]
 	: [];
+const account = user ? { label: firstName!, name: user.name, detail: user.email || user.username, items: accountLinks } : undefined;
 ---
 
 <!doctype html>
@@ -93,17 +95,7 @@ const accountLinks = user
 		<meta name="theme-color" content={pageColor.light} media="(prefers-color-scheme: light)" />
 		<meta name="theme-color" content={pageColor.dark} media="(prefers-color-scheme: dark)" />
 		<meta name="apple-mobile-web-app-capable" content="yes" />
-		{/* Before paint: the saved theme, else the system's (same key as the bundle's ThemeToggle). */}
-		<script is:inline>
-			(function () {
-				var t = null;
-				try {
-					t = localStorage.getItem("bw-theme");
-				} catch (e) {}
-				if (t !== "dark" && t !== "light") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-				document.documentElement.setAttribute("data-theme", t);
-			})();
-		</script>
+		<ThemeScript />
 		{!settings?.favicon && <link rel="icon" href="/favicon.svg" type="image/svg+xml" />}
 		<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -113,149 +105,22 @@ const accountLinks = user
 	</head>
 	<body class:list={["bw-page", { "has-tabs": tabs.length > 0 }]} data-tab={tabs.length ? activeTab ?? tabs[0].id : undefined}>
 		<EmDashBodyStart page={page} />
-		<header class="bw-header">
-			<div class="bw-strip" aria-hidden="true"></div>
-			<div class="bw-container bw-header__bar">
-				<Wordmark href="/" site={siteName} siteHref="/" />
-				{/* The guide's Header nav: links, account, apps. Below 900px all of it folds into "Menu". */}
-				<nav class="bw-nav" aria-label={menu?.label ?? "Site"}>
-					{
-						menuItems.length > 0 && (
-							<ul class="bw-nav__inline" role="list">
-								{menuItems.map((item) => (
-									<li>
-										{item.children.length ? (
-											<details class="bw-nav__sub">
-												<summary>{item.label}</summary>
-												<ul class="bw-nav__panel" role="list">
-													<li>
-														<a href={item.url} target={item.target || undefined} rel={item.target === "_blank" ? "noopener" : undefined}>
-															{item.label}
-														</a>
-													</li>
-													{item.children.map((child) => (
-														<li>
-															<a
-																href={child.url}
-																target={child.target || undefined}
-																rel={child.target === "_blank" ? "noopener" : undefined}
-																title={child.titleAttr || undefined}
-																class={child.cssClasses || undefined}
-																aria-current={isCurrent(child.url) ? "page" : undefined}
-															>
-																{child.label}
-															</a>
-														</li>
-													))}
-												</ul>
-											</details>
-										) : (
-											<a
-												href={item.url}
-												target={item.target || undefined}
-												rel={item.target === "_blank" ? "noopener" : undefined}
-												title={item.titleAttr || undefined}
-												class={item.cssClasses || undefined}
-												aria-current={isCurrent(item.url) ? "page" : undefined}
-											>
-												{item.label}
-											</a>
-										)}
-									</li>
-								))}
-							</ul>
-						)
-					}
-					{
-						user ? (
-							<details class="bw-nav__account">
-								<summary class="bw-btn" aria-label={`Account menu for ${user.name}`}>
-									{firstName}
-								</summary>
-								<div class="bw-nav__panel">
-									<p class="bw-nav__who">
-										<strong>{user.name}</strong>
-										<span>{user.email || user.username}</span>
-									</p>
-									{accountLinks.map((l) => <a href={l.href}>{l.label}</a>)}
-								</div>
-							</details>
-						) : (
-							<a href="/login" class="bw-btn bw-nav__signin">Sign in</a>
-						)
-					}
-					{
-						hasApps && (
-							<button
-								type="button"
-								class="bw-btn bw-btn--icon bw-nav__apps"
-								data-launcher-open
-								aria-haspopup="dialog"
-								aria-controls="launcher"
-								aria-label="Apps"
-								title="Apps (press /)"
-							>
-								<Icon name="grid" />
-							</button>
-						)
-					}
-					<details class="bw-nav__drop">
-						<summary class="bw-btn">Menu</summary>
-						<ul class="bw-nav__panel" role="list">
-							{menuItems.map((item) => (
-								<li>
-									<a href={item.url} target={item.target || undefined} rel={item.target === "_blank" ? "noopener" : undefined} aria-current={isCurrent(item.url) ? "page" : undefined}>
-										{item.label}
-									</a>
-									{item.children.length > 0 && (
-										<ul class="bw-nav__children" role="list">
-											{item.children.map((child) => (
-												<li>
-													<a href={child.url} target={child.target || undefined} rel={child.target === "_blank" ? "noopener" : undefined} aria-current={isCurrent(child.url) ? "page" : undefined}>
-														{child.label}
-													</a>
-												</li>
-											))}
-										</ul>
-									)}
-								</li>
-							))}
-							{hasApps && (
-								<li class:list={{ "bw-nav__section": menuItems.length > 0 }}>
-									<button type="button" data-launcher-open aria-haspopup="dialog" aria-controls="launcher">Find an app</button>
-								</li>
-							)}
-							{
-								user ? (
-									<li class="bw-nav__section">
-										<span class="bw-nav__group">{user.name}</span>
-										<ul class="bw-nav__children" role="list">
-											{accountLinks.map((l) => (
-												<li>
-													<a href={l.href}>{l.label}</a>
-												</li>
-											))}
-										</ul>
-									</li>
-								) : (
-									<li class:list={{ "bw-nav__section": menuItems.length > 0 }}>
-										<a href="/login">Sign in</a>
-									</li>
-								)
-							}
-						</ul>
-					</details>
-				</nav>
-				<ThemeToggle />
-			</div>
-			<div class="bw-header__rule"></div>
-			<div class="bw-container bw-header__where">
-				<Prompt user={user?.username ?? "you"} url={publicUrl} labels={labels} userHref="/" />
-			</div>
-		</header>
-		{launcher && <AppLauncher launcher={launcher} />}
+		<Header
+			url={publicUrl}
+			user={user?.username ?? "you"}
+			labels={labels}
+			home="/"
+			userHref="/"
+			site={siteName ?? false}
+			siteHref="/"
+			nav={nav}
+			navLabel={menu?.label ?? "Site"}
+			account={account}
+			signIn="/login"
+			launcher={launcher && launcherData(launcher, publicUrl)}
+		/>
 
-		<main class="bw-main bw-container">
+		<main class="bw-main bw-container" id="main">
 			<slot />
 		</main>
 
@@ -309,32 +174,6 @@ const accountLinks = user
 				</script>
 			)
 		}
-		<script>
-			// Header dropdowns close on a click outside them or on Escape, and opening one
-			// closes the others (as the style guide's Header does).
-			const openDrops = () => document.querySelectorAll<HTMLDetailsElement>(".bw-header details[open]");
-			const closeAll = (keep?: Node | null) => {
-				for (const d of openDrops()) if (!keep || !d.contains(keep)) d.open = false;
-			};
-			document.addEventListener("click", (event) => closeAll(event.target as Node));
-			document.addEventListener("keydown", (event) => {
-				if (event.key !== "Escape") return;
-				const open = openDrops()[0];
-				if (!open) return;
-				closeAll();
-				open.querySelector("summary")?.focus();
-			});
-			document.addEventListener(
-				"toggle",
-				(event) => {
-					const d = event.target as HTMLDetailsElement;
-					if (d.open && d.closest(".bw-header")) closeAll(d);
-				},
-				true,
-			);
-			// The launcher's buttons in the menu: close the menu as the dialog opens.
-			for (const b of document.querySelectorAll(".bw-header [data-launcher-open]")) b.addEventListener("click", () => closeAll());
-		</script>
 		<EmDashBodyEnd page={page} />
 	</body>
 </html>

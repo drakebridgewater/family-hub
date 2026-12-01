@@ -5,6 +5,7 @@
  * the signed-in person's own Jellyfin account (see lib/jellyfin.ts).
  */
 import Base from "../layouts/Base.astro";
+import { State } from "@drakebridgewater/style/astro";
 import { getFamilyUser } from "../lib/auth";
 import {
 	authorizeCode,
@@ -107,10 +108,10 @@ const problem = result && !result.ok ? problems[result.reason] : null;
 	{
 		account.state === "no-account" ? (
 			<section class="bw-section">
-				<p class="empty">
-					You don't have a Streaming account yet, so there's nothing to sign the TV into. Ask a family admin to add you, then
-					come back here.
-				</p>
+				<State
+					title="You don't have a Streaming account yet"
+					message="So there's nothing to sign the TV into. Ask a family admin to add you, then come back here."
+				/>
 			</section>
 		) : (
 			<>

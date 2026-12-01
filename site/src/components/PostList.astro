@@ -2,6 +2,7 @@
 /** A titled list of post cards, for category, tag and archive pages. */
 import type { ContentEntry } from "emdash";
 import PostCard from "./PostCard.astro";
+import { State } from "@drakebridgewater/style/astro";
 import { termsForPosts } from "../lib/terms";
 
 interface Props {
@@ -21,7 +22,7 @@ const terms = await termsForPosts(posts.map((p) => p.data.id));
 </div>
 {
 	posts.length === 0 ? (
-		<p class="empty">No posts here yet.</p>
+		<State title="No posts here yet" />
 	) : (
 		<div class="list reading">
 			{posts.map((post, i) => (

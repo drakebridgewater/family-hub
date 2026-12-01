@@ -10,3 +10,4 @@ Everyone in the family uses this page, not just the person who built it. Anyone 
 - Nothing leads nowhere or somewhere unrelated. If a control has no clear destination, remove it.
 - Use plain words for labels and headings. No jargon, internal names or clever wording.
 - When a piece of UI is ambiguous, remove it rather than keep it. Add it back only once it has a clear job and a label that matches.
+- Every element must be needed or give real value. This is a website, not a chatty assistant: no greetings ("Good afternoon"), welcome lines or other filler that takes up space and helps no one.

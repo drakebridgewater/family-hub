@@ -1,5 +1,5 @@
 ---
-import { getEmDashCollection, getSiteSettings, getWidgetArea } from "emdash";
+import { getEmDashCollection, getWidgetArea } from "emdash";
 import { WidgetArea } from "emdash/ui";
 import { termsForPosts } from "../lib/terms";
 import Base from "../layouts/Base.astro";
@@ -20,15 +20,13 @@ const user = await getFamilyUser(Astro.request);
 const schedulePublic = (process.env.SCHEDULE_VISIBILITY ?? "members") === "public";
 const showSchedule = scheduleEnabled() && (schedulePublic || !!user);
 
-const [{ entries: recent }, sections, schedule, prefs, settings] = await Promise.all([
+const [{ entries: recent }, sections, schedule, prefs] = await Promise.all([
 	// Over-fetch for visitors so hiding family-only posts still fills a page.
 	getEmDashCollection("posts", { orderBy: { published_at: "desc" }, limit: user ? PAGE_SIZE : PAGE_SIZE * 3 }),
 	user ? servicesFor(user) : Promise.resolve([]),
 	showSchedule ? getSchedule() : Promise.resolve([]),
 	user ? getPrefs(user.username) : Promise.resolve(DEFAULT_PREFS),
-	getSiteSettings(),
 ]);
-const tagline = settings?.tagline || "";
 const posts = (user ? recent : recent.filter((post) => !isMembersOnly(post))).slice(0, PAGE_SIZE);
 const [postTerms, sidebarArea] = await Promise.all([termsForPosts(posts.map((p) => p.data.id)), getWidgetArea("sidebar")]);
 const hasWidgets = (sidebarArea?.widgets.length ?? 0) > 0;
@@ -45,15 +43,6 @@ const feedNum = num(user ? 2 : 1);
 Astro.response.headers.set("Cache-Control", user ? "private, no-store" : "public, max-age=0, must-revalidate");
 Astro.response.headers.set("Vary", "Cookie");
 
-const firstName = user?.name.split(" ")[0];
-const hour = Number(
-	new Intl.DateTimeFormat("en-US", {
-		hour: "numeric",
-		hourCycle: "h23",
-		timeZone: process.env.SITE_TIMEZONE || process.env.TZ || "America/Chicago",
-	}).format(new Date()),
-);
-const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
 
 // Phones show one panel at a time (?tab= from the tab bar, else the user's
 // start tab); desktop shows the feed with schedule and apps beside it.
@@ -72,12 +61,7 @@ const activeTab = [requested, prefs.startTab].find((t) => t && TABS.includes(t) 
 <Base user={user} tabs={tabs} activeTab={activeTab} launcher={user ? launcher : undefined} skyline>
 	{
 		user ? (
-			<div class="bw-hero hello">
-				<h1 class="bw-display">
-					{greeting}, {firstName}
-				</h1>
-				{tagline && <p>{tagline}</p>}
-			</div>
+			<h1 class="visually-hidden">Family hub</h1>
 		) : (
 			<div class="bw-hero">
 				<h1 class="bw-display">Welcome, friends and family</h1>
@@ -231,12 +215,6 @@ const activeTab = [requested, prefs.startTab].find((t) => t && TABS.includes(t) 
 		:global(body[data-tab="schedule"]) .panel:not(.panel--schedule),
 		:global(body[data-tab="apps"]) .panel:not(.panel--apps) {
 			display: none;
-		}
-		.hello {
-			display: none;
-		}
-		:global(body[data-tab="feed"]) .hello {
-			display: block;
 		}
 		.panel--apps + .home {
 			margin-top: 0;

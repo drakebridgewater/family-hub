@@ -2,6 +2,6 @@
   "sig": "green",
   "styles": "src/styles/bridgewater",
   "icons": "public",
-  "include": ["bridgewater.css", "fonts", "tokens.json", "shapes.json"],
+  "include": ["bridgewater.css", "fonts", "tokens.json"],
   "manifest": { "name": "Family hub", "short_name": "Family", "start_url": "/" }
 }

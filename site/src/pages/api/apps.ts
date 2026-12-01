@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { getFamilyUser } from "../../lib/auth";
-import { launcherFor, resolveIcon, type Service } from "../../lib/services";
+import { launcherData, launcherFor } from "../../lib/services";
 
 /**
  * The signed-in person's apps, for the apps launcher in every bridgewater.digital
@@ -28,18 +28,6 @@ function corsHeaders(origin: string | null): Record<string, string> {
 	return { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Credentials": "true" };
 }
 
-const toApp = (svc: Service) => {
-	const icon = resolveIcon(svc.icon);
-	return {
-		name: svc.name,
-		// Paths on the hub ("/photos") would resolve against the calling app, so make them absolute.
-		url: new URL(svc.url, site).href,
-		description: svc.description ?? "",
-		icon: icon.kind === "img" ? new URL(icon.value, site).href : null,
-		glyph: icon.kind === "glyph" ? icon.value : null,
-	};
-};
-
 export const GET: APIRoute = async ({ request }) => {
 	const headers = {
 		"Content-Type": "application/json",
@@ -51,9 +39,5 @@ export const GET: APIRoute = async ({ request }) => {
 	if (!user) return new Response(JSON.stringify({ error: "Sign in first" }), { status: 401, headers });
 
 	const launcher = await launcherFor(user);
-	const body = {
-		favorites: launcher.favorites.map(toApp),
-		sections: launcher.sections.map((s) => ({ title: s.title, apps: s.services.map(toApp) })),
-	};
-	return new Response(JSON.stringify(body), { headers });
+	return new Response(JSON.stringify(launcherData(launcher, site)), { headers });
 };

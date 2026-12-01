@@ -1,6 +1,7 @@
 ---
 import type { ScheduleItem } from "../lib/calendar";
 import { groupByDay } from "../lib/calendar";
+import { State } from "@drakebridgewater/style/astro";
 
 interface Props {
 	items: ScheduleItem[];
@@ -13,7 +14,7 @@ const grouped = groupByDay(items, days);
 
 {
 	grouped.length === 0 ? (
-		<p class="empty">Nothing on the calendar {days === 1 ? "today" : `in the next ${days} days`}.</p>
+		<State title={`Nothing on the calendar ${days === 1 ? "today" : `in the next ${days} days`}`} />
 	) : (
 		<ol class="days" role="list">
 			{grouped.map((day) => (

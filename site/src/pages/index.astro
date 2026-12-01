@@ -37,7 +37,6 @@ const split = (!!user && showSchedule) || hasWidgets;
 const launcher = arrange(sections, prefs);
 const isAdmin = isAppAdmin(user);
 const showNewPost = !!user && canPost(user.groups);
-const scheduleLabel = prefs.days === 1 ? "Today" : `Next ${prefs.days} days`;
 // Numbered sections, as the brand's home layout has them: apps, feed, then the schedule.
 const num = (n: number) => String(n).padStart(2, "0");
 const feedNum = num(user ? 2 : 1);
@@ -154,9 +153,6 @@ const activeTab = [requested, prefs.startTab].find((t) => t && TABS.includes(t) 
 					<section id="schedule" class="bw-section panel panel--schedule" aria-labelledby="schedule-title">
 						<div class="bw-section__head">
 							<h2 id="schedule-title"><span class="bw-secnum">03</span>Coming up</h2>
-							<a class="section-link" href="/settings#days">
-								{scheduleLabel}
-							</a>
 						</div>
 						<Schedule items={schedule} days={prefs.days} />
 					</section>

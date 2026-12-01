@@ -69,7 +69,7 @@ kbd {
 	white-space: nowrap;
 }
 
-/* A section link on the right of a section head ("Edit", "Next 7 days"). */
+/* A section link on the right of a section head ("Edit", "Manage"). */
 .section-link {
 	white-space: nowrap;
 	font: var(--type-small);
